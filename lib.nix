@@ -1,7 +1,6 @@
 let
   inherit (builtins)
     attrValues
-    isString
     listToAttrs
     ;
 
@@ -25,12 +24,13 @@ let
     );
 
   /**
-    Normalises an IDE to a derivation from `pkgs`.
-
-    When supplied with a string, `pkgs.jetbrains.${ide}` is returned.
-    Otherwise, `ide` is assumed to be a derivation and is returned unmodified.
+    Asserts that the `ide` argument is a derivation, otherwise throws an error.
   */
-  resolveIdePackage = pkgs: ide: if isString ide then pkgs.jetbrains.${ide} else ide;
+  assertIsDerivation =
+    pkgs: ide:
+    pkgs.lib.throwIfNot (pkgs.lib.isDerivation ide)
+      "the functions of nix-jetbrains-plugins no longer support IDE names as arguments. Pass a derivation instead."
+      ide;
 
   /**
     Collect plugins for a specific Jetbrains IDE, applying the provided overrides configuration.
@@ -59,9 +59,8 @@ let
     `pkgs` (Nixpkgs instance)
     : The package set used for resolving `ide` and building plugins.
 
-    `ide` (String or Derivation)
+    `ide` (Derivation)
     : The Jetbrains IDE for which to resolve plugins.
-      If a string is supplied, it is resolved to a `pkgs.jetbrains` package.
 
     `pluginIds` (List of String)
     : A list of Jetbrains plugin IDs to resolve.
@@ -80,7 +79,7 @@ let
     }:
     pkgs: ide:
     let
-      package = resolveIdePackage pkgs ide;
+      package = assertIsDerivation pkgs ide;
       plugins = (pkgs.callPackage ./plugins.nix { }).${package.pname}.${package.version};
 
       defaultOverrides = pkgs.callPackage ./overrides/default.nix { };
@@ -139,9 +138,8 @@ let
     `pkgs` (Nixpkgs instance)
     : The package set used for resolving `ide` and building plugins.
 
-    `ide` (String or Derivation)
+    `ide` (Derivation)
     : The Jetbrains IDE for which to resolve plugins.
-      If a string is supplied, it is resolved to a `pkgs.jetbrains` package.
 
     `pluginIds` (List of String)
     : A list of Jetbrains plugin IDs to resolve.
@@ -170,9 +168,8 @@ let
     `pkgs` (Nixpkgs instance)
     : The package set used for resolving `ide` and building plugins.
 
-    `ide` (String or Derivation)
+    `ide` (Derivation)
     : The Jetbrains IDE to use.
-      If a string is supplied, it is resolved to a `pkgs.jetbrains` package.
 
     `pluginIds` (List of String)
     : A list of Jetbrains plugin IDs to use.
@@ -184,7 +181,7 @@ let
   */
   buildIdeWithPlugins =
     pkgs: ide: pluginIds:
-    pkgs.jetbrains.plugins.addPlugins (resolveIdePackage pkgs ide) (
+    pkgs.jetbrains.plugins.addPlugins (assertIsDerivation pkgs ide) (
       attrValues (pluginsForIde pkgs ide pluginIds)
     );
 in
