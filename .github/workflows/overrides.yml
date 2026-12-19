@@ -6,11 +6,13 @@ on:
       - "**.nix"
       - flake.lock
       - generated/*
+      - .github/workflows/overrides.yml
   pull_request:
     paths:
       - "**.nix"
       - flake.lock
       - generated/*
+      - .github/workflows/overrides.yml
 name: "Plugin Overrides"
 
 jobs:
@@ -98,6 +100,7 @@ jobs:
           nix build --impure --expr '
             let
              dir = builtins.getEnv "MATRIX_DIR";
+             pkgs = import <nixpkgs> {};
             in
-            ((builtins.getFlake (toString ./.)).lib.pluginsForIde (import <nixpkgs> {}) "idea" [dir]).${dir}
+            ((builtins.getFlake (toString ./.)).lib.pluginsForIde pkgs pkgs.intellij-idea [dir]).${dir}
           '

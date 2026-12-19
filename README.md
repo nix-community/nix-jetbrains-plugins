@@ -14,26 +14,20 @@ The plugin list is only updated for IDEs from the current year, as well as the l
 release line from the previous year, for other IDEs the list may be stale.
 
 Supported IDEs:
-- IntelliJ IDEA (`jetbrains.idea`, `jetbrains.idea-oss`)
-- PhpStorm (`jetbrains.phpstorm`)
-- WebStorm (`jetbrains.webstorm`)
-- PyCharm (`jetbrains.pycharm`, `jetbrains.pycharm-oss`)
-- RubyMine (`jetbrains.ruby-mine`)
-- CLion (`jetbrains.clion`)
-- GoLand (`jetbrains.goland`)
-- DataGrip (`jetbrains.datagrip`)
-- DataSpell (`jetbrains.dataspell`)
-- Rider (`jetbrains.rider`)
+- IntelliJ IDEA (`intellij-idea`, `intellij-idea-oss`)
+- PhpStorm (`phpstorm`)
+- WebStorm (`webstorm`)
+- PyCharm (`pycharm`, `pycharm-oss`)
+- RubyMine (`ruby-mine`)
+- CLion (`clion`)
+- GoLand (`goland`)
+- DataGrip (`datagrip`)
+- DataSpell (`dataspell`)
+- Rider (`rider`)
 - Android Studio (`android-studio`)
-- RustRover (`jetbrains.rust-rover`)
-- Mps (`jetbrains.mps`)
+- RustRover (`rust-rover`)
+- Mps (`jetbrains-mps`)
 - Android Studio
-
-Supported legacy IDEs:
-- PyCharm Community & Professional (`pycharm-community`, `pycharm-professional`)
-- IntelliJ IDEA Community & Ultimate (`idea-community`, `idea-ultimate`)
-- Aqua (`jetbrains.aqua`)
-- Writerside (`jetbrains.writerside`)
 
 ## How to setup
 
@@ -83,7 +77,7 @@ The plugins can be used with ``jetbrains.plugins.addPlugins``:
 {
   environment.systemPackages = [
     # See "How to setup" for definition of `pluginList`.
-    (pkgs.jetbrains.plugins.addPlugins pkgs.jetbrains.idea pluginList)
+    (pkgs.jetbrains.plugins.addPlugins pkgs.intellij-idea pluginList)
   ];
 }
 ```
@@ -102,7 +96,7 @@ will automatically figure out which IDE and version the plugins need to be for.
 #### Arguments:
 
 1. An instance of `pkgs` from Nixpkgs.
-2. A Jetbrains IDE package or the `pkgs.jetbrains` key of the IDE to build or download.
+2. A Jetbrains IDE package.
 3. A list of plugin IDs to install.
 
 #### Example:
@@ -111,7 +105,7 @@ will automatically figure out which IDE and version the plugins need to be for.
 {
   environment.systemPackages = with nix-jetbrains-plugins.lib; [
     # Adds the latest IDEA version with the latest compatible version of "com.intellij.plugins.watcher".
-    (buildIdeWithPlugins pkgs "idea" ["com.intellij.plugins.watcher"])
+    (buildIdeWithPlugins pkgs pkgs.intellij-idea ["com.intellij.plugins.watcher"])
   ];
 }
 ```
@@ -124,7 +118,7 @@ figure out which IDE and version the plugins need to be for.
 #### Arguments:
 
 1. An instance of `pkgs` from Nixpkgs.
-2. A Jetbrains IDE package or the `pkgs.jetbrains` key of the IDE to build or download.
+2. A Jetbrains IDE package.
 3. A list of plugin IDs to resolve.
 
 #### Example:
@@ -133,13 +127,12 @@ figure out which IDE and version the plugins need to be for.
 {
   environment.systemPackages =
     let
-      inherit (pkgs.jetbrains) idea;
-      plugins = nix-jetbrains-plugins.lib.pluginsForIde pkgs idea [
+      plugins = nix-jetbrains-plugins.lib.pluginsForIde pkgs pkgs.intellij-idea [
         "com.intellij.plugins.watcher"
       ];
     in
     [
-      (pkgs.jetbrains.plugins.addPlugins idea (lib.attrValues plugins))
+      (pkgs.jetbrains.plugins.addPlugins pkgs.intellij-idea (lib.attrValues plugins))
     ];
 }
 ```
@@ -154,7 +147,7 @@ are patched, this behaviour can be controlled.
 
 1. An attribute set with signature `{ applyPluginOverrides :: Bool , dontOverride :: [ String ], extraOverrides :: AttrSet of (Derivation -> Derivation)}`, all the items are optionals.
 2. An instance of `pkgs` from Nixpkgs.
-3. A Jetbrains IDE package or the `pkgs.jetbrains` key of the IDE to build or download.
+3. A Jetbrains IDE package.
 4. A list of plugin IDs to resolve.
 
 #### Example:
@@ -163,7 +156,6 @@ are patched, this behaviour can be controlled.
 {
   environment.systemPackages =
     let
-      inherit (pkgs.jetbrains) idea;
       plugins = nix-jetbrains-plugins.lib.pluginsForIdeWith {
           applyPluginOverrides = true;
           dontOverride = [ "com.github.copilot" ];
@@ -174,7 +166,7 @@ are patched, this behaviour can be controlled.
           };
         }
         pkgs 
-        idea 
+        pkgs.intellij-idea 
         [
           "com.intellij.plugins.watcher"
           "com.github.copilot"
@@ -182,7 +174,7 @@ are patched, this behaviour can be controlled.
         ];
     in
     [
-      (pkgs.jetbrains.plugins.addPlugins idea (lib.attrValues plugins))
+      (pkgs.jetbrains.plugins.addPlugins pkgs.intellij-idea (lib.attrValues plugins))
     ];
 }
 ```
