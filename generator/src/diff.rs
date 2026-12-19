@@ -1,3 +1,4 @@
+use crate::plugins::ResolvedVersions;
 use ansi_term::{Color, Style};
 use anyhow::{Context, anyhow};
 use clap::Args;
@@ -12,7 +13,14 @@ use std::ops::ControlFlow;
 use std::path::Path;
 
 // <plugin>: (<ide>, <old_version>, <new_version>)
-type ChangeList = BTreeMap<String, Vec<(String, Option<String>, Option<String>)>>;
+type ChangeList = BTreeMap<
+    String,
+    Vec<(
+        String,
+        Option<ResolvedVersions<String>>,
+        Option<ResolvedVersions<String>>,
+    )>,
+>;
 
 #[derive(Debug, Args)]
 pub struct DiffArgs {
@@ -98,18 +106,16 @@ fn process_ide_file(
     ide_file_after: &[u8],
     ide_name: &str,
 ) -> gix::Result<()> {
-    let plugins_versions_before: HashMap<String, String> = serde_json::from_reader(ide_file_before)
-        .or_raise(|| gix::error::message("could not parse 'before' plugin versions"))?;
-    let plugins_versions_after: HashMap<String, String> = serde_json::from_slice(ide_file_after)
-        .or_raise(|| gix::error::message("could not parse 'after' plugin versions"))?;
+    let plugins_versions_before: HashMap<String, ResolvedVersions<String>> =
+        serde_json::from_reader(ide_file_before)
+            .or_raise(|| gix::error::message("could not parse 'before' plugin versions"))?;
+    let plugins_versions_after: HashMap<String, ResolvedVersions<String>> =
+        serde_json::from_slice(ide_file_after)
+            .or_raise(|| gix::error::message("could not parse 'after' plugin versions"))?;
 
     for (plugin_name, old_v, new_v) in diff_maps(&plugins_versions_before, &plugins_versions_after)
     {
-        let value = (
-            ide_name.to_string(),
-            old_v.map(ToString::to_string),
-            new_v.map(ToString::to_string),
-        );
+        let value = (ide_name.to_string(), old_v.cloned(), new_v.cloned());
         changes.entry(plugin_name.clone()).or_default();
         changes.get_mut(plugin_name).unwrap().push(value);
     }
@@ -163,7 +169,7 @@ fn print_pretty(changes: ChangeList) -> anyhow::Result<()> {
                     println!(
                         "  - {}: init at {}",
                         Style::new().bold().paint(ide),
-                        Style::new().fg(Color::Green).paint(new_version)
+                        Style::new().fg(Color::Green).paint(new_version.to_string())
                     );
                 }
                 (None, None) => unreachable!(),

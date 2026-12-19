@@ -1,125 +1,186 @@
+mod marketplace_api;
+
 use crate::ides::IdeVersion;
+use crate::plugins::marketplace_api::plugins_updates::ApiPluginUpdateInfo;
 use anyhow::anyhow;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use futures::stream::iter;
 use futures::{StreamExt, TryStreamExt};
-use log::{debug, info, warn};
-use reqwest::{Client, StatusCode};
-use serde::{Deserialize, Serialize};
-use std::borrow::Cow;
+use log::{debug, error, info, warn};
+use reqwest::Client;
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::fmt::{Display, Formatter};
 use std::fs::exists;
-use std::future;
+use std::iter::{empty, once};
 use std::mem::take;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
-use tokio::fs::{read_dir, read_to_string, write};
+use std::{fmt, future};
+use tokio::fs::{File, read_dir, read_to_string, write};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, BufWriter};
 use tokio::process::Command;
-use tokio::sync::RwLock;
+use tokio::sync::{RwLock, mpsc};
 use tokio::time::timeout;
-use tokio_retry2::strategy::ExponentialBackoff;
+use tokio_retry2::strategy::LinearBackoff;
 use tokio_retry2::{Retry, RetryError};
 use tokio_stream::wrappers::ReadDirStream;
 use version_compare::Version;
 use which::which;
 
 const ALL_PLUGINS_JSON: &str = "all_plugins.json";
-const PLUGIN_LIST_URL: &str = "https://plugins.jetbrains.com/plugins/list";
-const PLUGIN_DOWNLOAD_URL: &str = "https://plugins.jetbrains.com/plugin/download";
+const PLUGIN_IDS_CSV: &str = "plugin_ids.csv";
 
 static NIX_PREFETCH_URL: LazyLock<PathBuf> =
     LazyLock::new(|| which("nix-prefetch-url").expect("nix-prefetch-url not in PATH"));
 static NIX_STORE: LazyLock<PathBuf> =
     LazyLock::new(|| which("nix-store").expect("nix-store not in PATH"));
 
-#[derive(Clone, Debug, Deserialize, Serialize, PartialOrd, PartialEq, Ord, Eq, Hash)]
-pub struct PluginVersion(String);
+/// Plugins may be system-specific. This maps nixpkgs system strings to targetOS and targetArch
+#[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
+pub(crate) enum System {
+    X86_64Linux,
+    Aarch64Linux,
+    Aarch64MacOS,
+}
 
-impl PluginVersion {
+impl System {
+    fn all() -> &'static [Self] {
+        &[Self::X86_64Linux, Self::Aarch64Linux, Self::Aarch64MacOS]
+    }
+
+    fn try_from_jb_fields(target_os: Option<&str>, target_arch: Option<&str>) -> Option<Self> {
+        match (target_os, target_arch) {
+            (Some("Linux"), Some("X86_64")) => Some(System::X86_64Linux),
+            (Some("Linux"), Some("ARM64")) => Some(System::Aarch64Linux),
+            (Some("MacOS"), Some("ARM64")) => Some(System::Aarch64MacOS),
+            _ => None,
+        }
+    }
+
+    fn try_from_nixpkgs_system(system: &str) -> Option<Self> {
+        match system {
+            "x86_64-linux" => Some(System::X86_64Linux),
+            "aarch64-linux" => Some(System::Aarch64Linux),
+            "aarch64-darwin" => Some(System::Aarch64MacOS),
+            _ => None,
+        }
+    }
+
+    const fn into_nixpkgs_system(self) -> &'static str {
+        match self {
+            System::X86_64Linux => "x86_64-linux",
+            System::Aarch64Linux => "aarch64-linux",
+            System::Aarch64MacOS => "aarch64-darwin",
+        }
+    }
+}
+
+impl Display for System {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        self.into_nixpkgs_system().fmt(f)
+    }
+}
+
+impl Serialize for System {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.collect_str(self.into_nixpkgs_system())
+    }
+}
+
+impl<'de> Deserialize<'de> for System {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct _Visitor;
+
+        impl<'de> de::Visitor<'de> for _Visitor {
+            type Value = System;
+
+            fn expecting(&self, formatter: &mut Formatter) -> fmt::Result {
+                formatter.write_str("a supported nixpkgs system string")
+            }
+
+            fn visit_str<E>(self, value: &str) -> Result<Self::Value, E>
+            where
+                E: de::Error,
+            {
+                System::try_from_nixpkgs_system(value)
+                    .ok_or_else(|| de::Error::invalid_value(de::Unexpected::Str(value), &self))
+            }
+        }
+
+        deserializer.deserialize_str(_Visitor)
+    }
+}
+
+type PluginVersion = String;
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialOrd, PartialEq, Ord, Eq, Hash)]
+pub struct PluginNameVersionKey(String);
+
+impl PluginNameVersionKey {
     const SEPARATOR: &'static str = "/--/";
-    pub fn new(name: &str, version: &str) -> Self {
-        Self(format!("{}{}{}", name, Self::SEPARATOR, version))
+    fn new(name: &str, version: &str, system: Option<System>) -> Self {
+        match system {
+            Some(system) => Self(format!(
+                "{}{}{}{}{}",
+                name,
+                Self::SEPARATOR,
+                version,
+                Self::SEPARATOR,
+                system.into_nixpkgs_system()
+            )),
+            None => Self(format!("{}{}{}", name, Self::SEPARATOR, version)),
+        }
     }
 }
 // Plugins for which download requests have 404ed
-type FourOFourCache = HashSet<PluginVersion>;
+type FourOFourCache = HashSet<String>;
 
 pub struct PluginDb {
-    // all_plugins caches all entries, ides contains references to them.
-    all_plugins: BTreeMap<PluginVersion, &'static PluginDbEntry>,
-    ides: HashMap<IdeVersion, BTreeMap<String, String>>,
+    all_plugins: BTreeMap<PluginNameVersionKey, PluginDbEntry>,
+    plugin_ids: BTreeMap<String, u64>,
+    ides: HashMap<IdeVersion, BTreeMap<String, ResolvedVersions<PluginVersion>>>,
 }
 
 impl PluginDb {
-    pub fn new() -> Self {
+    fn new(
+        all_plugins: BTreeMap<PluginNameVersionKey, PluginDbEntry>,
+        plugin_ids: BTreeMap<String, u64>,
+    ) -> PluginDb {
         Self {
-            all_plugins: Default::default(),
+            all_plugins,
+            plugin_ids,
             ides: Default::default(),
         }
     }
 
-    fn init(init: impl IntoIterator<Item = (PluginVersion, PluginDbEntry)>) -> PluginDb {
-        Self {
-            // see insert on why we do this
-            all_plugins: init
-                .into_iter()
-                .map(|(k, v)| {
-                    // see insert on why we do this
-                    let v: &'static _ = Box::leak(Box::new(v));
-                    (k, v)
-                })
-                .collect(),
-            ides: Default::default(),
-        }
-    }
-
-    pub fn insert(
+    fn insert(
         &mut self,
         ideversion: &IdeVersion,
         name: &str,
-        version: &str,
-        entry: &PluginDbEntry,
+        versions: ResolvedVersions<(PluginVersion, PluginDbEntry)>,
     ) {
+        if versions.is_none() {
+            return;
+        }
         let version_entry = self.ides.entry(ideversion.clone()).or_default();
-        // We leak here since self-referential structs are otherwise a nightmare and it doesn't
-        // really matter in this CLI app.
-        self.all_plugins
-            .entry(PluginVersion::new(name, version))
-            .or_insert_with(|| Box::leak(Box::new(entry.clone())));
-        version_entry.insert(name.to_string(), version.to_string());
+        for (system, (version, entry)) in versions.iter() {
+            self.all_plugins.insert(
+                PluginNameVersionKey::new(name, version, system),
+                entry.clone(),
+            );
+        }
+        version_entry.insert(name.to_string(), versions.map(|v| v.0));
     }
-}
-
-#[derive(Debug, PartialEq, Deserialize)]
-pub struct PluginDetails {
-    // Somehow sometimes the plugin list returns other unrelated plugins along with
-    // the response...
-    category: Vec<PluginDetailsCategory>,
-}
-
-#[derive(Debug, PartialEq, Deserialize)]
-pub struct PluginDetailsCategory {
-    #[serde(rename = "idea-plugin")]
-    idea_plugin: Vec<PluginDetailsIdeaPlugin>,
-}
-
-#[derive(Debug, PartialEq, Deserialize)]
-pub struct PluginDetailsIdeaPlugin {
-    id: String,
-    version: String,
-    #[serde(rename = "idea-version")]
-    idea_version: PluginDetailsIdeaVersion,
-}
-
-#[derive(Debug, PartialEq, Deserialize)]
-pub struct PluginDetailsIdeaVersion {
-    #[serde(rename = "@since-build")]
-    since_build: Option<String>,
-    #[serde(rename = "@until-build")]
-    until_build: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq, Hash, Clone, Serialize, Deserialize)]
@@ -130,20 +191,43 @@ pub struct PluginDbEntry {
     pub hash: String,
 }
 
-pub async fn index(url: &str) -> anyhow::Result<Vec<String>> {
-    Ok(reqwest::get(url).await?.json().await?)
+pub async fn index(client: &Client, url: &str) -> anyhow::Result<Vec<String>> {
+    Ok(client.get(url).send().await?.json().await?)
 }
 
-/// Load the plugin database, all_plugins.json only!
+/// Load the plugin database, without IDE mappings.
 pub async fn db_load(out_dir: &Path) -> anyhow::Result<PluginDb> {
-    let file = out_dir.join(ALL_PLUGINS_JSON);
-    if exists(&file)? {
-        Ok(PluginDb::init(serde_json::from_str::<'_, HashMap<_, _>>(
-            &read_to_string(file).await?,
-        )?))
-    } else {
-        Ok(PluginDb::new())
-    }
+    let all_plugins = {
+        let file = out_dir.join(ALL_PLUGINS_JSON);
+        if exists(&file)? {
+            serde_json::from_str::<'_, BTreeMap<_, _>>(&read_to_string(file).await?)
+        } else {
+            Ok(Default::default())
+        }
+    }?;
+    let plugin_ids = {
+        let file = out_dir.join(PLUGIN_IDS_CSV);
+        if exists(&file)? {
+            let mut out = BTreeMap::new();
+            let file = File::open(file).await?;
+            let reader = BufReader::new(file);
+            let mut lines = reader.lines();
+            while let Some(line) = lines.next_line().await? {
+                if line.is_empty() {
+                    continue;
+                }
+                let (id, name) = line
+                    .split_once(',')
+                    .ok_or_else(|| anyhow!("invalid plugin id line (no separator)"))?;
+                out.insert(name.to_string(), id.parse::<u64>()?);
+            }
+            Ok::<_, anyhow::Error>(out)
+        } else {
+            Ok(Default::default())
+        }
+    }?;
+
+    Ok(PluginDb::new(all_plugins, plugin_ids))
 }
 
 /// Load the plugin database, including the IDE mappings.
@@ -165,7 +249,7 @@ pub async fn db_load_full(out_dir: &Path) -> anyhow::Result<PluginDb> {
                     );
                     return Ok(());
                 };
-                let ide_mapping: BTreeMap<String, String> =
+                let ide_mapping: BTreeMap<String, ResolvedVersions<PluginVersion>> =
                     serde_json::from_str(&read_to_string(file.path()).await?)?;
                 let mut lck = db_mut.write().await;
                 let db_mut = &mut *lck;
@@ -180,17 +264,17 @@ pub async fn db_load_full(out_dir: &Path) -> anyhow::Result<PluginDb> {
 }
 
 pub async fn db_update(
+    client: Arc<Client>,
     db: &mut PluginDb,
     ides: &[IdeVersion],
     pluginkeys: &[String],
 ) -> anyhow::Result<()> {
-    let client = Arc::new(
-        Client::builder()
-            .timeout(Duration::from_secs(600))
-            .build()?,
-    );
     let fof_cache = Arc::new(RwLock::new(FourOFourCache::new()));
     let db = Arc::new(RwLock::new(db));
+
+    let (cleanup_jobs_tx, cleanup_jobs_rx) = mpsc::channel::<String>(1024);
+
+    tokio::spawn(cleanup_task(cleanup_jobs_rx));
 
     let mut futures = Vec::new();
 
@@ -198,15 +282,14 @@ pub async fn db_update(
         let fof_cache = fof_cache.clone();
         let db = db.clone();
         let client = client.clone();
+        let cleanup_jobs_tx = cleanup_jobs_tx.clone();
 
-        // Create a future that will be retried 3 times, has a timeout of 1200 seconds per try
-        // and polls process_plugin to process this plugin for this IDE version. process_plugin
-        // will update the database.
         futures.push(async move {
-            Retry::spawn(ExponentialBackoff::from_millis(250).take(3), move || {
+            Retry::spawn(LinearBackoff::from_secs(15).take(4), move || {
                 let fof_cache = fof_cache.clone();
                 let db = db.clone();
                 let client = client.clone();
+                let cleanup_jobs_tx = cleanup_jobs_tx.clone();
                 async move {
                     let res = timeout(
                         Duration::from_secs(1200),
@@ -216,6 +299,7 @@ pub async fn db_update(
                             ides,
                             pluginkey,
                             fof_cache.clone(),
+                            cleanup_jobs_tx,
                         ),
                     )
                     .await;
@@ -248,7 +332,7 @@ pub async fn db_update(
 }
 
 /// Various hacks to support (or skip) some very odd cases
-fn hacks_for_details_key(pluginkey: &str) -> Option<&str> {
+fn hacks_for_plugin_key(pluginkey: &str) -> Option<&str> {
     match pluginkey {
         // Has invalid version numbers
         "com.valord577.mybatis-navigator" => None,
@@ -268,82 +352,68 @@ async fn process_plugin(
     ides: &[IdeVersion],
     pluginkey: &str,
     fof_cache: Arc<RwLock<FourOFourCache>>,
+    cleanup_jobs_tx: mpsc::Sender<String>,
 ) -> anyhow::Result<()> {
     debug!("Processing {pluginkey}...");
 
-    let Some(pluginkey_for_details) = hacks_for_details_key(pluginkey) else {
+    let Some(pluginkey) = hacks_for_plugin_key(pluginkey) else {
         warn!("{pluginkey}: plugin is marked as broken, skipping...");
         return Ok(());
     };
 
-    let req = client
-        .get(PLUGIN_LIST_URL)
-        .query(&[("pluginId", pluginkey_for_details)])
-        .send()
-        .await?;
-    if !req.status().is_success() {
-        return Err(anyhow!(
-            "{} failed details request ({}): {}",
-            pluginkey,
-            req.url(),
-            req.status(),
-        ));
+    {
+        let fof_cache = fof_cache.read().await;
+        if fof_cache.get(pluginkey).is_some() {
+            return Ok(());
+        }
     }
-    let request_text = req.text().await?;
-    let all_details: PluginDetails = match serde_xml_rs::from_str(&request_text) {
-        Ok(all_details) => all_details,
-        Err(error) => {
-            let empty_response: Result<(), _> = serde_xml_rs::from_str(&request_text);
-            return if empty_response.is_ok() {
-                warn!("{pluginkey}: No plugin details available. Skipping! (A)");
-                Ok(())
-            } else {
-                Err(error.into())
-            };
+
+    let plugin_id = {
+        let cached = {
+            let db = db.read().await;
+            db.plugin_ids.get(pluginkey).copied()
+        };
+        match cached {
+            Some(cached) => cached,
+            None => {
+                let Some(id) =
+                    marketplace_api::search_updates_compatible::fetch_plugin_id(&client, pluginkey)
+                        .await?
+                else {
+                    let mut fof_cache = fof_cache.write().await;
+                    warn!("{}: not available (1): skipping", pluginkey);
+                    fof_cache.insert(pluginkey.to_string());
+                    return Ok(());
+                };
+                let mut db = db.write().await;
+                db.plugin_ids.insert(pluginkey.to_string(), id);
+                id
+            }
         }
     };
 
-    // Somehow sometimes the plugin list returns other unrelated plugins along with
-    // the response...
-    // This means we have to check which result is actually correct.
-    let category = 'a: {
-        for candidate in all_details.category {
-            if let Some(first_version) = candidate.idea_plugin.first()
-                && first_version.id.to_lowercase() == pluginkey.to_lowercase()
-            {
-                break 'a candidate;
-            }
-        }
-        warn!("{pluginkey}: No plugin details available. Skipping! (B)");
+    let Some(versions) = marketplace_api::plugins_updates::get(&client, plugin_id).await? else {
+        let mut fof_cache = fof_cache.write().await;
+        warn!("{}: not available (2): skipping", pluginkey);
+        fof_cache.insert(pluginkey.to_string());
         return Ok(());
     };
 
-    let versions = category.idea_plugin;
-    // TODO: This doesn't work as compare_versions's order is somehow not always total.
-    //       We will rely on the order in the response being correct for now.
-    //       Just naively sorting the strings is NOT correct!
-    //versions.sort_by(|a, b| {
-    //    Version::from(&b.version)
-    //        .unwrap()
-    //        .partial_cmp(&Version::from(&a.version).unwrap())
-    //        .unwrap_or(Ordering::Equal)
-    //});
-
     for ide in ides {
-        match supported_version(ide, &versions) {
-            None => debug!("{pluginkey}: IDE {ide:?} not supported."),
-            Some(version) => {
+        match supported_versions(ide, &versions) {
+            ResolvedVersions::None => debug!("{pluginkey}: IDE {ide:?} not supported."),
+            versions => {
                 debug!("{pluginkey}: Processing for supported IDE {ide:?}");
-                let entry =
-                    get_db_entry(&client, pluginkey, &version.version, &db, &fof_cache).await?;
-                if let Some(entry) = entry {
-                    debug!("{pluginkey}: updating DB entry");
-                    let mut lck = db.write().await;
-                    let db_mut = &mut *lck;
-                    db_mut.insert(ide, pluginkey, &version.version, &entry);
-                } else {
+                let entries =
+                    get_db_entries(pluginkey, &versions, &db, cleanup_jobs_tx.clone()).await?;
+                if entries.is_none() {
                     debug!("{pluginkey}: No DB entry");
+                    continue;
                 }
+                debug!("{pluginkey}: updating DB entry");
+                let mut lck = db.write().await;
+                let db_mut = &mut *lck;
+                db_mut.insert(ide, pluginkey, entries);
             }
         }
     }
@@ -351,93 +421,202 @@ async fn process_plugin(
     Ok(())
 }
 
-fn supported_version<'a>(
-    ide: &IdeVersion,
-    versions: &'a Vec<PluginDetailsIdeaPlugin>,
-) -> Option<&'a PluginDetailsIdeaPlugin> {
-    let build_version = Version::from(&ide.build_number).unwrap();
-    for version in versions {
-        if let Some(min) = version.idea_version.since_build.as_ref()
-            && build_version < Version::from(&min.replace(".*", ".0")).unwrap()
-        {
-            continue;
-        }
-        if let Some(max) = version.idea_version.until_build.as_ref()
-            && build_version > Version::from(&max.replace(".*", ".99999999")).unwrap()
-        {
-            continue;
-        }
-        return Some(version);
-    }
-    None
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub(crate) enum ResolvedVersions<T> {
+    None,
+    /// A plugin version applicable to all supported systems
+    Universal(T),
+    /// One plugin version per supported system,
+    Systems(BTreeMap<System, T>),
 }
 
-async fn get_db_entry<'a>(
-    client: &Client,
+impl<T> ResolvedVersions<T> {
+    const fn is_none(&self) -> bool {
+        matches!(self, Self::None)
+    }
+
+    fn iter(&self) -> Box<dyn Iterator<Item = (Option<System>, &T)> + '_> {
+        match self {
+            ResolvedVersions::None => Box::new(empty()),
+            ResolvedVersions::Universal(v) => Box::new(once((None, v))),
+            ResolvedVersions::Systems(m) => Box::new(m.iter().map(|(k, v)| (Some(*k), v))),
+        }
+    }
+
+    fn map<U>(self, f: impl Fn(T) -> U) -> ResolvedVersions<U> {
+        match self {
+            ResolvedVersions::None => ResolvedVersions::None,
+            ResolvedVersions::Universal(t) => ResolvedVersions::Universal(f(t)),
+            ResolvedVersions::Systems(ts) => {
+                ResolvedVersions::Systems(ts.into_iter().map(|(s, t)| (s, f(t))).collect())
+            }
+        }
+    }
+}
+
+impl<T: PartialEq> From<BTreeMap<System, T>> for ResolvedVersions<T> {
+    fn from(value: BTreeMap<System, T>) -> Self {
+        if value.is_empty() {
+            return Self::None;
+        }
+        // If the map doesn't contain all systems, it can't be universal
+        if value.len() == System::all().len() {
+            let mut versions_iter = value.values();
+            let first = versions_iter.next().unwrap();
+            if versions_iter.all(|x| x == first) {
+                return Self::Universal(value.into_values().next().unwrap());
+            }
+        }
+        Self::Systems(value)
+    }
+}
+
+impl<T: Display> Display for ResolvedVersions<T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            ResolvedVersions::None => "<None>".fmt(f),
+            ResolvedVersions::Universal(v) => v.fmt(f),
+            ResolvedVersions::Systems(vs) => {
+                let len = vs.len();
+                for (i, (k, v)) in vs.iter().enumerate() {
+                    k.fmt(f)?;
+                    ": ".fmt(f)?;
+                    v.fmt(f)?;
+                    if i != len - 1 {
+                        ", ".fmt(f)?;
+                    }
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+fn supported_versions(
+    ide: &IdeVersion,
+    versions: &[ApiPluginUpdateInfo],
+) -> ResolvedVersions<ApiPluginUpdateInfo> {
+    let build_version = Version::from(&ide.build_number).unwrap();
+    let mut collected = BTreeMap::new();
+    for system in System::all() {
+        collected.insert(system, None);
+    }
+    for info in versions {
+        if !info.since.is_empty()
+            && build_version < Version::from(&info.since.replace(".*", ".0")).unwrap()
+        {
+            continue;
+        }
+        if !info.until.is_empty()
+            && build_version > Version::from(&info.until.replace(".*", ".99999999")).unwrap()
+        {
+            continue;
+        }
+
+        // Trying to parse the versions and comparing them with version_compare is unreliable at
+        // best. `plugins_updates::get` returns updates sorted newest first (by update ID), so we
+        // rely on that instead.
+
+        // If this does NOT have target_arch and target_os set, it's universal
+        if info.target_os.is_none() && info.target_arch.is_none() {
+            for system in System::all() {
+                collected
+                    .get_mut(&system)
+                    .unwrap()
+                    .get_or_insert(info.clone());
+            }
+            break; // no reason to continue, we have all systems filled now
+        } else if let Some(system) =
+            System::try_from_jb_fields(info.target_os.as_deref(), info.target_arch.as_deref())
+        {
+            collected
+                .get_mut(&system)
+                .unwrap()
+                .get_or_insert(info.clone());
+        }
+    }
+    ResolvedVersions::from(
+        collected
+            .into_iter()
+            .filter_map(|(k, v)| v.map(|v| (*k, v)))
+            .collect::<BTreeMap<_, _>>(),
+    )
+}
+
+async fn get_db_entries(
     pluginkey: &str,
-    version: &str,
+    versions: &ResolvedVersions<ApiPluginUpdateInfo>,
     current_db: &RwLock<&mut PluginDb>,
-    fof_cache: &RwLock<FourOFourCache>,
-) -> anyhow::Result<Option<Cow<'a, PluginDbEntry>>> {
-    let key = PluginVersion::new(pluginkey, version);
+    cleanup_jobs_tx: mpsc::Sender<String>,
+) -> anyhow::Result<ResolvedVersions<(PluginVersion, PluginDbEntry)>> {
+    Ok(match versions {
+        ResolvedVersions::None => ResolvedVersions::None,
+        ResolvedVersions::Universal(v) => ResolvedVersions::Universal((
+            v.version.clone(),
+            get_db_entry(None, pluginkey, v, current_db, &cleanup_jobs_tx.clone()).await?,
+        )),
+        ResolvedVersions::Systems(vs) => {
+            let mut out = BTreeMap::new();
+            for (system, v) in vs {
+                out.insert(
+                    *system,
+                    (
+                        v.version.clone(),
+                        get_db_entry(
+                            Some(*system),
+                            pluginkey,
+                            v,
+                            current_db,
+                            &cleanup_jobs_tx.clone(),
+                        )
+                        .await?,
+                    ),
+                );
+            }
+            ResolvedVersions::from(out)
+        }
+    })
+}
+
+async fn get_db_entry(
+    system: Option<System>,
+    pluginkey: &str,
+    info: &ApiPluginUpdateInfo,
+    current_db: &RwLock<&mut PluginDb>,
+    cleanup_jobs_tx: &mpsc::Sender<String>,
+) -> anyhow::Result<PluginDbEntry> {
+    let key = PluginNameVersionKey::new(pluginkey, &info.version, system);
     // Look in current_db
     {
         let db_lck = current_db.read().await;
         let v = db_lck.all_plugins.get(&key);
         if let Some(v) = v {
-            return Ok(Some(Cow::Borrowed(v)));
+            return Ok(v.clone());
         }
     };
 
-    {
-        if fof_cache.read().await.contains(&key) {
-            return Ok(None);
-        }
-    }
-
     info!(
         "{}@{}: Plugin not yet cached, downloading for hash...",
-        pluginkey, version
+        pluginkey, info.version
     );
 
-    let req = client
-        .head(PLUGIN_DOWNLOAD_URL)
-        .query(&[("pluginId", pluginkey), ("version", version)])
-        .send()
-        .await?;
-
-    if req.status() == StatusCode::NOT_FOUND {
-        warn!("{}@{}: not available: skipping", pluginkey, version);
-        fof_cache.write().await.insert(key);
-        return Ok(None);
-    } else if !req.status().is_success() {
-        return Err(anyhow!(
-            "{}@{}: failed download HEAD request: {}",
-            pluginkey,
-            version,
-            req.status()
-        ));
-    }
-
-    const PREFIX_OF_ALL_URLS: &str = "https://downloads.marketplace.jetbrains.com/";
-    // Query parameters don't seem to result in different files, probably only for analytics.
-    // Remove them to save some space.
-    // Also remove the https://downloads.marketplace.jetbrains.com/ prefix.
-    let mut url = req.url().clone();
-    url.set_query(None);
-    let url = url.to_string();
+    const PREFIX_OF_ALL_URLS: &str = "https://downloads.marketplace.jetbrains.com/files";
+    let url = format!("{}/{}", PREFIX_OF_ALL_URLS, info.file);
 
     let is_jar = url.ends_with(".jar");
     let hash_nix32 = get_nix32_hash(
-        &format!("{pluginkey}-{version}-source").replace(|c: char| !c.is_alphanumeric(), "-"),
+        &format!("{}-{}-source", pluginkey, info.version)
+            .replace(|c: char| !c.is_alphanumeric(), "-"),
         &url,
         !is_jar,
         is_jar,
+        cleanup_jobs_tx,
     )
     .await?;
     let hash = BASE64_STANDARD.encode(
         nix_base32::from_nix_base32(&hash_nix32)
-            .ok_or_else(|| anyhow!("{}@{}: failed decoding nix hash", pluginkey, version,))?,
+            .ok_or_else(|| anyhow!("{}@{}: failed decoding nix hash", pluginkey, info.version))?,
     );
 
     let path = url
@@ -445,7 +624,7 @@ async fn get_db_entry<'a>(
         .expect("expect all URLs to start with prefix.")
         .to_string();
 
-    Ok(Some(Cow::Owned(PluginDbEntry { path, hash })))
+    Ok(PluginDbEntry { path, hash })
 }
 
 async fn get_nix32_hash(
@@ -453,6 +632,7 @@ async fn get_nix32_hash(
     url: &str,
     unpack: bool,
     executable: bool,
+    cleanup_jobs_tx: &mpsc::Sender<String>,
 ) -> anyhow::Result<String> {
     let mut parameters = Vec::with_capacity(8);
     parameters.push("--print-path");
@@ -486,12 +666,25 @@ async fn get_nix32_hash(
     };
 
     // We forget the store path again to save disk space
-    Command::new(&*NIX_STORE)
-        .args(["--delete", path])
-        .stdout(Stdio::piped())
-        .spawn()?;
+    let _ = cleanup_jobs_tx.send(path.to_string()).await;
 
     Ok(hash.to_string())
+}
+
+async fn cleanup_task(mut cleanup_jobs_rx: mpsc::Receiver<String>) {
+    while let Some(path) = cleanup_jobs_rx.recv().await {
+        debug!("processing cleanup job for {path}");
+        if let Ok(mut child) = Command::new(&*NIX_STORE)
+            .args(["--delete", &path])
+            .stdout(Stdio::piped())
+            .spawn()
+            .inspect_err(|e| error!("failed to spawn nix-store --delete: {e}"))
+            && let Err(e) = child.wait().await
+        {
+            error!("error with nix-store --delete: {e}")
+        }
+        debug!("cleanup entries pending: {}", cleanup_jobs_rx.len());
+    }
 }
 
 pub async fn db_save(output_folder: &Path, db: PluginDb) -> anyhow::Result<()> {
@@ -499,6 +692,18 @@ pub async fn db_save(output_folder: &Path, db: PluginDb) -> anyhow::Result<()> {
     let out_path = output_folder.join(ALL_PLUGINS_JSON);
     debug!("Generating {out_path:?}...");
     write(out_path, serde_json::to_string_pretty(&db.all_plugins)?).await?;
+
+    // plugin ids
+    let out_path = output_folder.join(PLUGIN_IDS_CSV);
+    debug!("Generating {out_path:?}...");
+    let file = File::create(out_path).await?;
+    let mut writer = BufWriter::new(file);
+    for (name, id) in db.plugin_ids {
+        writer
+            .write_all(format!("{id},{name}\n").as_bytes())
+            .await?;
+    }
+    writer.flush().await?;
 
     // mappings
     let output_folder = output_folder.join("ides");
@@ -511,19 +716,27 @@ pub async fn db_save(output_folder: &Path, db: PluginDb) -> anyhow::Result<()> {
 }
 
 pub async fn db_cleanup(db: &mut PluginDb) -> anyhow::Result<()> {
-    let used_keys: HashSet<_> = db
+    let (used_version_keys, _used_name_keys): (HashSet<_>, HashSet<_>) = db
         .ides
         .values()
         .flat_map(|ides| {
-            ides.iter()
-                .map(|(name, version)| PluginVersion::new(name, version))
+            ides.iter().flat_map(|(name, versions)| {
+                versions.iter().map(move |(system, version)| {
+                    (PluginNameVersionKey::new(name, version, system), name)
+                })
+            })
         })
         .collect();
 
     db.all_plugins = take(&mut db.all_plugins)
         .into_iter()
-        .filter(|(k, _)| used_keys.contains(k))
+        .filter(|(k, _)| used_version_keys.contains(k))
         .collect();
+    // we keep all IDs for now to avoid unnecessary requests on subsequent runs
+    //db.plugin_ids = take(&mut db.plugin_ids)
+    //    .into_iter()
+    //    .filter(|(k, _)| used_name_keys.contains(k))
+    //    .collect();
 
     Ok(())
 }

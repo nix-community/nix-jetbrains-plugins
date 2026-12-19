@@ -1,7 +1,9 @@
 use crate::ides::{IdeProduct, IdeVersion, allowed_build_version};
 use anyhow::anyhow;
 use log::warn;
+use reqwest::Client;
 use serde::Deserialize;
+use std::sync::Arc;
 
 const ANDROID_STUDIO_VERSIONS: &str = "https://jb.gg/android-studio-releases-list.json";
 
@@ -24,9 +26,15 @@ pub struct Item {
     channel: String,
 }
 
-pub async fn collect_ids() -> anyhow::Result<Vec<IdeVersion>> {
-    let body: Body =
-        serde_json::from_str(&reqwest::get(ANDROID_STUDIO_VERSIONS).await?.text().await?)?;
+pub async fn collect_ids(client: Arc<Client>) -> anyhow::Result<Vec<IdeVersion>> {
+    let body: Body = serde_json::from_str(
+        &client
+            .get(ANDROID_STUDIO_VERSIONS)
+            .send()
+            .await?
+            .text()
+            .await?,
+    )?;
 
     let mut versions: Vec<IdeVersion> = Vec::new();
 
