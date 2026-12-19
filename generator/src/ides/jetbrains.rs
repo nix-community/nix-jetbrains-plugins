@@ -1,7 +1,9 @@
 use crate::ides::{IdeProduct, IdeVersion, allowed_build_version};
 use log::{debug, warn};
+use reqwest::Client;
 use serde::Deserialize;
 use std::collections::HashSet;
+use std::sync::Arc;
 
 const JETBRAINS_VERSIONS: &str = "https://www.jetbrains.com/updates/updates.xml";
 
@@ -33,9 +35,9 @@ pub struct Build {
     version: String,
 }
 
-pub async fn collect_ids() -> anyhow::Result<Vec<IdeVersion>> {
+pub async fn collect_ids(client: Arc<Client>) -> anyhow::Result<Vec<IdeVersion>> {
     let products: Products =
-        serde_xml_rs::from_str(&reqwest::get(JETBRAINS_VERSIONS).await?.text().await?)?;
+        serde_xml_rs::from_str(&client.get(JETBRAINS_VERSIONS).send().await?.text().await?)?;
 
     let mut already_processed = HashSet::new();
     let mut versions: Vec<IdeVersion> = Vec::new();
