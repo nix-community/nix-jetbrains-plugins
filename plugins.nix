@@ -42,14 +42,25 @@ let
 
   # Find and construct plugin from a list of plugins
   findPlugin =
-    pluginList: name: version:
+    pluginList: name: entry:
     let
-      key = "${name}${SEPARATOR}${version}";
+      system = stdenv.hostPlatform.system;
+      # The entry could either be the version as a string or a set containing system -> version entries
+      version =
+        if builtins.isAttrs entry then
+          entry.${system} or (throw "Plugin '${name}' is not available for '${system}'.")
+        else
+          entry;
+      key =
+        if builtins.isAttrs entry then
+          "${name}${SEPARATOR}${version}${SEPARATOR}${system}"
+        else
+          "${name}${SEPARATOR}${version}";
       match = pluginList."${key}";
     in
     {
       inherit name version;
-      url = "https://downloads.marketplace.jetbrains.com/${match.p}";
+      url = "https://downloads.marketplace.jetbrains.com/files${match.p}";
       hash = "sha256-${match.h}";
     };
 

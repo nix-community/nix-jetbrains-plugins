@@ -1,3 +1,6 @@
+use reqwest::Client;
+use std::sync::Arc;
+
 mod android_studio;
 mod jetbrains;
 
@@ -131,9 +134,11 @@ impl IdeVersion {
     }
 }
 
-pub async fn collect_ids() -> anyhow::Result<Vec<IdeVersion>> {
-    let (jetbrains, android_studio) =
-        tokio::try_join!(jetbrains::collect_ids(), android_studio::collect_ids())?;
+pub async fn collect_ids(client: Arc<Client>) -> anyhow::Result<Vec<IdeVersion>> {
+    let (jetbrains, android_studio) = tokio::try_join!(
+        jetbrains::collect_ids(client.clone()),
+        android_studio::collect_ids(client.clone())
+    )?;
 
     Ok([jetbrains, android_studio].concat())
 }

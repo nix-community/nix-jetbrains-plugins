@@ -4,9 +4,15 @@ mod ides;
 mod logging;
 mod plugins;
 
+const USER_AGENT: &str =
+    "nix-jetbrains-plugins <https://github.com/nix-community/nix-jetbrains-plugins>";
+
 use clap::{Parser, Subcommand};
 use log::info;
+use reqwest::Client;
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
 use tokio::try_join;
 
 #[derive(Parser)]
@@ -33,6 +39,15 @@ const PLUGIN_INDICES: &[&str] = &[
     "https://downloads.marketplace.jetbrains.com/files/jbPluginsXMLIds.json",
 ];
 
+fn reqwest_client() -> reqwest::Result<Arc<Client>> {
+    Ok(Arc::new(
+        Client::builder()
+            .user_agent(USER_AGENT)
+            .timeout(Duration::from_secs(600))
+            .build()?,
+    ))
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
@@ -48,11 +63,13 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn generate(cli: Cli) -> anyhow::Result<()> {
+    let reqwest_client = reqwest_client()?;
+
     info!("running generate.");
     let (ides, mut plugins, jb_plugins) = try_join!(
-        ides::collect_ids(),
-        plugins::index(PLUGIN_INDICES[0]),
-        plugins::index(PLUGIN_INDICES[1])
+        ides::collect_ids(reqwest_client.clone()),
+        plugins::index(&reqwest_client, PLUGIN_INDICES[0]),
+        plugins::index(&reqwest_client, PLUGIN_INDICES[1])
     )?;
 
     info!(
@@ -66,7 +83,7 @@ async fn generate(cli: Cli) -> anyhow::Result<()> {
     info!("Loading old database.");
     let mut db = plugins::db_load(&cli.output_path).await?;
     info!("Beginning plugin download...");
-    plugins::db_update(&mut db, &ides, &plugins).await?;
+    plugins::db_update(reqwest_client, &mut db, &ides, &plugins).await?;
     info!("Saving DB...");
     plugins::db_save(&cli.output_path, db).await?;
 
