@@ -41,7 +41,7 @@ static NIX_STORE: LazyLock<PathBuf> =
 
 /// Plugins may be system-specific. This maps nixpkgs system strings to targetOS and targetArch
 #[derive(Debug, Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
-enum System {
+pub(crate) enum System {
     X86_64Linux,
     Aarch64Linux,
     Aarch64MacOS,
@@ -421,9 +421,9 @@ async fn process_plugin(
     Ok(())
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
-enum ResolvedVersions<T> {
+pub(crate) enum ResolvedVersions<T> {
     None,
     /// A plugin version applicable to all supported systems
     Universal(T),
@@ -469,6 +469,27 @@ impl<T: PartialEq> From<BTreeMap<System, T>> for ResolvedVersions<T> {
             }
         }
         Self::Systems(value)
+    }
+}
+
+impl<T: Display> Display for ResolvedVersions<T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match self {
+            ResolvedVersions::None => "<None>".fmt(f),
+            ResolvedVersions::Universal(v) => v.fmt(f),
+            ResolvedVersions::Systems(vs) => {
+                let len = vs.len();
+                for (i, (k, v)) in vs.iter().enumerate() {
+                    k.fmt(f)?;
+                    ": ".fmt(f)?;
+                    v.fmt(f)?;
+                    if i != len - 1 {
+                        ", ".fmt(f)?;
+                    }
+                }
+                Ok(())
+            }
+        }
     }
 }
 
