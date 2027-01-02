@@ -1198,6 +1198,7 @@
 26032,ai.latta.tool
 30623,ai.liyalabs.coding-agent
 33470,ai.localkeep.jetbrains
+37786,ai.marooned.iridescent-isle
 24442,ai.maru.connector
 35451,ai.megabrain.codefactory
 36531,ai.mindconnect.architector
@@ -1265,6 +1266,7 @@
 21289,app.aicommit.plugin
 36313,app.anicanon.kumikae.as3
 28934,app.arteh.StartupBuilder
+37904,app.brewpage.jetbrains
 35407,app.clotr.jetbrains
 22377,app.codepreview.plugin
 36734,app.cormak.developerstudio
@@ -1281,6 +1283,7 @@
 34701,app.heckit.ide.runnersbar
 35691,app.heckit.ide.scadsphere
 35716,app.heckit.ide.t3toolkit
+37912,app.lanternfield.silentwrites
 35216,app.loremaster.jetbrains
 37309,app.markmono.editor
 30394,app.meot.boj-helper
@@ -1438,6 +1441,7 @@
 35669,br.com.weslleycampos.simpanel
 14575,br.com.zup.beagle-intellij-plugin
 16643,br.com.zup.beagle-template-intellij-plugin
+35844,br.dev.ddr.windowtabs
 37631,br.loglimpo
 28262,br.roriz.generator.GeneratorUML
 23150,br.yth.inCorporate
@@ -1925,6 +1929,7 @@
 9269,co.nums.intellij.aem
 13018,co.simpleq.mvn-dependency-updater
 12140,co.simpleq.qlaunch
+37770,co.slashtype.jetbrains
 17261,co.solidworx.idea.php.phake
 23043,co.tula.MermaidChart
 27026,co.uk.androidalliance.plugin.dpad
@@ -2251,16 +2256,20 @@
 35633,com.afkmesh.i18nmatrix
 35165,com.afkmesh.java.dependency.upgrade.impact
 35168,com.afkmesh.javaarchitectureguard
+37826,com.afkmesh.kotlinjsondrift
 34913,com.afkmesh.kubernetes.releaseguard
 36409,com.afkmesh.labelfixturelab
 34771,com.afkmesh.localizationqa
 35356,com.afkmesh.log-guard-compliance
 34915,com.afkmesh.mcp.security.auditor
+37823,com.afkmesh.metricseriesbudget
 35634,com.afkmesh.mocksnap
 35842,com.afkmesh.monoreporeleaseguard
 36001,com.afkmesh.mutationreview
+37825,com.afkmesh.mybatisscenariolab
 36251,com.afkmesh.notebookreproguard
 34775,com.afkmesh.openapiauditor
+37824,com.afkmesh.packageentrymatrix
 35636,com.afkmesh.pipelinedoctor
 35839,com.afkmesh.playwrightfailurediff
 36253,com.afkmesh.promptregressionstudio
@@ -2268,6 +2277,7 @@
 37326,com.afkmesh.schemaevolutionguard
 36252,com.afkmesh.snapshotreviewstudio
 34914,com.afkmesh.spring-boot-production-guard
+37827,com.afkmesh.springtestcachedoctor
 36255,com.afkmesh.sqldialectbridge
 34917,com.afkmesh.sqlmigrationguard
 35530,com.afkmesh.terracostinline
@@ -2296,6 +2306,7 @@
 37446,com.ahguldas.cronlens
 37425,com.ahguldas.envguard
 37445,com.ahguldas.jwtpeek
+37810,com.ahin042.exitcoderoast
 36522,com.ahmadriza.symlinkteleport
 19348,com.ahmed3elshaer.true-black-theme
 33063,com.ahmedalazaizeh.sessiondiff
@@ -2768,6 +2779,7 @@
 10464,com.baislsl.ideaplugin.encryptor
 21402,com.baizey.npmupdater
 12139,com.bakerj.flutter.fishreduxtemplate.id
+37842,com.bakesheep.emberprobe
 23902,com.balsdon.android-ally-plugin
 22727,com.bambi.bambi-kdocer
 18885,com.bamboo
@@ -2961,7 +2973,11 @@
 18527,com.brennanpowers.plugins.intellij.StaticCopyMethodGenerator
 14367,com.brewingcoder.IntelliJMCPlugin
 30088,com.bridgecontext
+37906,com.brightdeskapps.firestoreview
+37857,com.brightdeskapps.jmeterview
+37905,com.brightdeskapps.menus.nl
 36467,com.brightdeskapps.mermaidpreview
+37771,com.brightdeskapps.seqdiagram
 30763,com.brighterly.custom-policy-navigator
 31207,com.brighterly.experiments
 31331,com.brighterly.testlinks
@@ -4649,13 +4665,21 @@
 8483,com.getsensibill.stylecreator
 20517,com.getyourguide.paparazzi
 33189,com.gfh.apimate
+37941,com.gg.plugins.agentguard
+37947,com.gg.plugins.batchrefactor
 29615,com.gg.plugins.clipboardtoselectiondiff
 37747,com.gg.plugins.commitguardrails
+37746,com.gg.plugins.configshift
 37748,com.gg.plugins.direnv
+37752,com.gg.plugins.jenkinsfile
 20013,com.gg.plugins.json
+37940,com.gg.plugins.mcpvault
 20002,com.gg.plugins.mongo
+37777,com.gg.plugins.sarif
 29617,com.gg.plugins.smartignoregenerator
+37749,com.gg.plugins.sqlfluff
 29546,com.gg.plugins.stickynotes.StickyNotes
+37778,com.gg.plugins.teambookmarks
 29606,com.gg.plugins.ultimateprogressbar
 27841,com.gha-workflow-plugins.run-syntax-support
 9719,com.gheorman.radu.connascence.detection
@@ -4677,6 +4701,7 @@
 7400,com.gisttemplates
 27029,com.git.deepseek.cat
 24316,com.git.jumpToBrowse.GitJumpToBrowse
+37844,com.gitalive.postadb
 32323,com.gitbranchstats
 27115,com.gitcontribution
 32418,com.gitdeploypack
@@ -4778,6 +4803,7 @@
 7754,com.github.amolenaar.idea.clock
 26307,com.github.amondeshir.rustroverronremix
 27281,com.github.amriteshgupta.pojotoproto
+37874,com.github.anandmt.browserx
 24010,com.github.anbuiii.geminiplugin
 28360,com.github.anderswodenker.jetbrainsasvtheme
 35605,com.github.andreaspatsalos.vulngrepplugin
@@ -5830,6 +5856,7 @@
 36514,com.github.pallad42.powder
 23431,com.github.palmerovicdev.architecturegenerator
 23637,com.github.palmerovicdev.atomonedarkazure
+37785,com.github.palmerovicdev.structura
 30483,com.github.palmersoftwareconsulting.kogitointellijplugin
 29499,com.github.pankaj2003.ayumirage
 21265,com.github.panli1988.cocobuilder
@@ -5932,6 +5959,7 @@
 19654,com.github.reallyliri.limonitprogressbarplugin
 21226,com.github.rebel000.cmdlineargs
 11442,com.github.recognized.screencast.editor
+37951,com.github.redebug
 12373,com.github.redfoos.logstash-intellij-plugin
 19768,com.github.reedoverflow.stage1streader
 31449,com.github.reonaore.fuzzyfinderintellijplugin
@@ -6252,6 +6280,7 @@
 23684,com.github.vharatian.refexpo
 33044,com.github.vhrabar.issuehub
 35577,com.github.vhrabar.pyprojecthub
+37774,com.github.vict0r22490.nano-theme-for-intellij
 18087,com.github.victorrentea.slf4jplugin
 35283,com.github.viewbindingidfinder
 24621,com.github.vikthorvergara.vesperoso
@@ -6407,6 +6436,7 @@
 30077,com.github.yuyu1815.vscodeallinoneicon
 25258,com.github.yuyuanweb.mianshiyaplugin
 30724,com.github.yxtay2324.fah
+37797,com.github.yyhh73144max.codetally
 35487,com.github.yzkos.pathreference
 31311,com.github.zacharygurion.customhighlights.CustomHighlights
 31498,com.github.zacharygurion.loamstone
@@ -6721,6 +6751,7 @@
 31198,com.hello2morrow.arctree
 16969,com.hello2morrow.sonargraph.integrations.intellij
 35409,com.hellocta.dshbridge
+37817,com.hellogroup.lua
 21457,com.hellogroup.plugin.lua
 11937,com.helloyuyu.plugin.arouternavigatefunctiongenerator
 24997,com.helpers.flyway-helper
@@ -7332,6 +7363,7 @@
 19658,com.iwmedien.commit-template-idea-plugin-typo3
 13971,com.ixigua.flutter_asset_iteral
 37375,com.iysaa.git-blame-lens
+37848,com.iysaa.nyanprogressstudio
 29793,com.izandegeer.codelingo
 30561,com.j-light.resharper-mcp
 33350,com.j2o.sqltool
@@ -7384,6 +7416,7 @@
 2165,com.jalapeno.idea
 5010,com.jalapeno.idea.javaee
 18748,com.jam.enovia
+37193,com.james.islands.accentthemes
 34519,com.jamesmosquera.bootstraptoolkit
 34527,com.jamesmosquera.moderncsstoolkit
 34516,com.jamesmosquera.photoplaceholders
@@ -7413,6 +7446,7 @@
 27925,com.javaoptimizerai
 30303,com.javaqualitychecker.plugin
 37433,com.javashield.idea
+37596,com.javashield.idea.free
 27802,com.javasin.art
 31691,com.javelin.plugin
 18783,com.javidasgarov.commit_checker
@@ -7832,6 +7866,8 @@
 37388,com.karathera.netstack-theme
 36695,com.karelialabs.coffee
 36015,com.karelialabs.fanout
+37850,com.karelialabs.nekobay
+37784,com.karelialabs.plandelta
 35159,com.karelialabs.queryscope
 35421,com.karelialabs.referenceflow
 36402,com.karelialabs.retro
@@ -8179,6 +8215,7 @@
 7935,com.lid.intellij.translateme
 37130,com.liebreich.bfsg
 37740,com.liebreich.bfsg.lite
+37929,com.liebreich.dbtstudio
 37721,com.liebreich.nis2dora
 37131,com.liebreich.xrechnung
 37588,com.liebreich.xrechnung.lite
@@ -8253,6 +8290,7 @@
 31195,com.liushoukun.jetbrains.antv-infographic
 24215,com.liuujun.class2dml
 26788,com.liuyangjun.pluginDemo
+37802,com.liuzhihang.agentnotes
 24409,com.liuzhihang.code.inspections
 15305,com.liuzhihang.doc-view
 13606,com.liuzhihang.toolkit.copyasjson
@@ -8272,6 +8310,7 @@
 28114,com.ljh.request.request-man
 31304,com.llamatik.teammate.LlamatikTeammate
 33210,com.llh.fastcommit
+37832,com.llitd.agentcontrolbridge
 30984,com.llitd.notificationbridge
 30895,com.llitd.projectintelligence
 30842,com.llitd.runconfigbridge
@@ -8320,6 +8359,7 @@
 29195,com.longlong.bookmark
 37615,com.loomworks.colorhighlighter
 37537,com.loomworks.excalidraw
+37946,com.loomworks.loomspec
 33283,com.loongc.plugin
 15553,com.looper.plugin.id
 7477,com.loops101.codestyle.hook
@@ -8523,7 +8563,9 @@
 31722,com.martygoodrich.codeclaudius
 19005,com.marvin
 34054,com.masaibar.datastore-inspector
+37885,com.maslonka.jenkins-ci
 37073,com.maslonka.jira-worklog-tracker
+37930,com.maslonka.pipeline-desk-github
 34310,com.master.materialsymbol.MaterialSymbolIcons
 13758,com.master.studio.plugin.adb_input
 27679,com.mastercard.hassan.plugins.tobase64
@@ -8567,6 +8609,7 @@
 20794,com.mcarlin.gruvbox-theme-reboot
 33371,com.mcode.MCode
 33271,com.mcp.deploy
+37891,com.mcp.extend
 37174,com.mcpez.confighelper
 30796,com.mcst.easyfk.generator.idea
 31011,com.mdnotes
@@ -9104,6 +9147,7 @@
 36431,com.npcoding.icalendarfiles
 36499,com.npcoding.idsrules
 35523,com.npcoding.installerscripts
+37859,com.npcoding.jrxml
 35129,com.npcoding.jsonfromclasses
 35124,com.npcoding.kvlanguage
 36646,com.npcoding.langpack.ar
@@ -9113,13 +9157,17 @@
 35518,com.npcoding.ldifsupport
 37565,com.npcoding.lefdeffiles
 36498,com.npcoding.lindescriptionfiles
+37856,com.npcoding.mainframeassembler
+37935,com.npcoding.mapdatafiles
 35517,com.npcoding.mdcrules
 35123,com.npcoding.metricqueries
 37743,com.npcoding.mibfiles
 35125,com.npcoding.mkotemplates
 37156,com.npcoding.mlirfiles
 37345,com.npcoding.msixmlfiles
+37838,com.npcoding.netscripts
 36504,com.npcoding.nimsources
+37792,com.npcoding.pddlfiles
 36491,com.npcoding.policyrules
 37514,com.npcoding.ptxfiles
 35491,com.npcoding.pugsupport
@@ -9138,6 +9186,7 @@
 35973,com.npcoding.smaliviewer
 36496,com.npcoding.spicenetlist
 36375,com.npcoding.statisticalprograms
+37853,com.npcoding.structuredtext
 35119,com.npcoding.templatetags
 35121,com.npcoding.thexpressions
 35120,com.npcoding.vtltemplates
@@ -9252,6 +9301,7 @@
 26787,com.optimus.json2ts
 22470,com.optimus.yapi
 32119,com.optionalconverter
+37943,com.optona.atolye
 36568,com.optona.configmanagement
 36654,com.optona.multiserver
 36412,com.optona.mydebug
@@ -9447,6 +9497,7 @@
 20683,com.pixelperfect.travisci
 33919,com.piyushseth.errordebugger
 12893,com.pjialin.green-lite-theme
+37873,com.pks424.atom-power-mode
 14141,com.pkx.plugins.PKXCodeGen
 23869,com.pkx.plugins.PKXCodeGenerator
 35573,com.plagiarismcheckerx.plagx-writing-companion
@@ -9713,6 +9764,7 @@
 36119,com.rajasekhar.devtools
 36380,com.rajatmalik.commitgenerator
 7201,com.raket.silverstripe
+37900,com.raktikoo.skillscan
 23518,com.rakts.JsonToArkTsModel
 28132,com.ram.inlocal
 7330,com.ramgec.geciauskas.phpstats.plugin
@@ -9736,6 +9788,7 @@
 23708,com.ray.plugin.treasure
 17688,com.raysono.intellij.magnolia
 34565,com.razatech.diffsense
+37726,com.rbelixir.ueassetpreview
 8422,com.rbf.unique.plugin.id
 31744,com.rbower.codex-cli-editor-context
 36191,com.rbower.intellij-get-shell-script-plugin
@@ -9784,6 +9837,7 @@
 35925,com.refinex.markdownstudio
 21425,com.refraction.plugin.jetbrains-refraction
 28198,com.release.DoCheckKtNPE
+37829,com.remapper.plugin
 31077,com.remcodex.jetbrains
 7838,com.remoterapp.adbremote.jsonviewer.id
 7578,com.remoterapp.adbremote.plugin.id
@@ -9805,6 +9859,9 @@
 36094,com.requestarium.jetbrains
 34389,com.reqws.workspace
 30430,com.rescript.plugin
+37863,com.researchersajid.sydra.care
+37862,com.researchersajid.sydra.language
+37861,com.researchersajid.sydra.themes
 14538,com.reshiftsecurity.plugins.intellij
 32431,com.response.inspector.plugin
 31981,com.restfulpath.plugin
@@ -9812,6 +9869,7 @@
 9878,com.retryu
 37672,com.revclamp.certlens.ide
 37661,com.revclamp.cordonkey.ide
+37799,com.revclamp.reqclamp.ide
 29265,com.revenuecat.plugin
 9478,com.reverie.revlocalization
 28966,com.review.tool.code
@@ -9836,6 +9894,7 @@
 37151,com.ritenoar.aloudrite
 7872,com.ritesh.intellij.plugin.reviewboard
 12481,com.riven.unique.plugin.id
+37808,com.riverhub.loggrid
 12256,com.rmondjone.commit_plugin
 14393,com.rmondjone.jsontotypescript
 30018,com.roaa.SmartGitCommit
@@ -10036,6 +10095,7 @@
 7589,com.sensiolabs.insight
 10079,com.senthil
 9572,com.senthil.codesearch
+37805,com.sentibom.ide
 27479,com.sentra.ut.generator.action
 25125,com.seonhyuk.my_templates
 9794,com.sercapnp
@@ -10134,6 +10194,7 @@
 31109,com.sigmap.plugin
 9240,com.siimkinks.sqlitemagic
 33518,com.sijunyang.bracketpairguides
+37744,com.silverfox.orchard
 30499,com.silverile.ide
 27289,com.simiacryptus.cognotik
 31071,com.simon.ma.ai-code-reviewer
@@ -10144,6 +10205,7 @@
 18891,com.simple.plugin-orm
 27166,com.simple.translate.go
 27739,com.simplej
+37807,com.simsforce.sftools
 14000,com.sinar.ActivatePowerModeXApplicationPlugin
 34603,com.sincegame.jsontomodel
 31296,com.sinch.plugin.sinch-intellij-plugin
@@ -10187,6 +10249,7 @@
 37072,com.slopsensei
 24756,com.sludge.beanutilsplugin
 30879,com.slukashov.fluentautogenerator
+37767,com.smakamal.maximo-helper
 20647,com.smallcloud.codify
 37254,com.smalllee.adbtoolkit
 34419,com.smallzhuge.worktree-sync
@@ -10196,6 +10259,7 @@
 9795,com.smartbit8.laravelStorm.intellij
 30298,com.smartcommit
 27387,com.smartdrive.code-monitor
+37845,com.smartelephantapps.jetclipse-nostalgia
 29561,com.smarttodo.panel
 31245,com.smarttodo.plugin
 27021,com.smarttranslation.plugin
@@ -10269,6 +10333,7 @@
 26067,com.spellchecker
 33696,com.sphior.code
 7999,com.spicedroid.xmltrans
+18569,com.spicelang.intellij-spice
 23112,com.spin.CaseGenTool
 30046,com.splitwise.component.generator
 32994,com.spmisha134.skillops
@@ -10407,6 +10472,7 @@
 17279,com.sunsharing.plugin.idea.amoy
 25262,com.supalle.constant-x
 37709,com.superioractors.databricks
+37776,com.superioractors.edmxdesigner
 37678,com.superioractors.flink
 36678,com.superioractors.geomap
 36634,com.superioractors.graphviz
@@ -10415,6 +10481,8 @@
 36562,com.superioractors.nasm
 37712,com.superioractors.snowflake
 37701,com.superioractors.spark
+37793,com.superioractors.sqlscripts
+37772,com.superioractors.tsqldebugger
 23893,com.supermaven.intellij
 11607,com.supermuscleman.record2gstter
 22748,com.supernova.schema-viewer-plugin
@@ -10710,6 +10778,7 @@
 13862,com.ts.pdt.pdt-intellij-plugin
 24650,com.ts.rubik.studio
 16467,com.tsbe.ocamlj
+37876,com.tsbyp.fileexporter
 25007,com.tseyler.livetemplates.sharing
 15653,com.tsf.plugin.tsf-idea-plugin
 26835,com.tsingin.kt2ts
@@ -10877,6 +10946,7 @@
 35359,com.vico.theme.dark.v15
 37722,com.vicont.agentstatusline
 37753,com.vicont.mdx
+37828,com.vicont.shaderweb
 32800,com.victoragudo.nova.theme
 22090,com.videogameaholic.intellij.starcoder
 33290,com.viewcompose.studio.preview
@@ -11159,6 +11229,7 @@
 25889,com.x-generator
 37512,com.x2mr.jetbrains.tr
 31584,com.x3rt.betterprojectgroups
+37782,com.x71c9.tymaat
 26729,com.xavier.idea.plugin.XavierPojoGenerator
 34663,com.xbatis.jump
 23953,com.xbingo.NacosHelper
@@ -11230,6 +11301,7 @@
 22344,com.xlh.plugin.fast-mvc-frame
 34366,com.xlt.idea.idea-themes
 13382,com.xobotun.idea.VerticalAlign
+37818,com.xomagat.fab
 24193,com.xotoplug
 11179,com.xovis
 32095,com.xphp.lsp
@@ -11391,6 +11463,7 @@
 37517,com.yuraw.chatgptdesktop
 36306,com.yuraw.claudecode
 37500,com.yuraw.claudedesktop
+37892,com.yuraw.codexcli
 31610,com.yuri.android.stringmover
 12971,com.yuriikachmar.wsclient
 27717,com.yuunus90.line-comment
@@ -11726,6 +11799,7 @@
 10482,darthorimar.cbt
 11103,darthorimar.scalaToKotlin
 122,dashboard
+37927,david656558.agentpanel
 27721,dazdwc.github.CopyReference4Pytest
 8164,dbgsprw.apm
 7245,dcevm
@@ -12137,9 +12211,11 @@
 35719,dev.codebuddy.account.manager
 34438,dev.codecat
 37480,dev.codecurator.curator
+37847,dev.codediffinbox
 36385,dev.codeduel.plugin
 35151,dev.codelanes
 37560,dev.codemap
+37809,dev.codemap.studio
 35408,dev.codepeek
 35882,dev.codepet.prototype
 25617,dev.codetime.codetime-jetbrains
@@ -12177,6 +12253,7 @@
 31939,dev.depradar.gradle-dependency-radar
 31710,dev.devradar.ide
 32449,dev.diffguard
+37860,dev.diffmap
 34650,dev.diffnotes.private
 32964,dev.diffzu
 32848,dev.digamma.shard
@@ -12521,6 +12598,7 @@
 30422,dev.jetplugins.andromeda
 30142,dev.jetplugins.asciidocpro
 30001,dev.jetplugins.beardedtheme
+37836,dev.jetplugins.blood
 30491,dev.jetplugins.blulocodarktheme
 37241,dev.jetplugins.christmasislands
 30799,dev.jetplugins.cloudflare
@@ -12557,13 +12635,37 @@
 35677,dev.jetplugins.zig
 24654,dev.jezzy.cutiepro
 32041,dev.jianastrero.JourneyKMPGraph
+37939,dev.jimapps.algolia
+37898,dev.jimapps.aztables
+37896,dev.jimapps.bigtable
+37924,dev.jimapps.celery
 35392,dev.jimapps.consul
 35008,dev.jimapps.cosmos
+37815,dev.jimapps.couchdb
+37922,dev.jimapps.datastore
+37902,dev.jimapps.dvc
 35383,dev.jimapps.gremlin
+37954,dev.jimapps.hangfire
+37937,dev.jimapps.hazelcast
+37816,dev.jimapps.hbase
+37926,dev.jimapps.ignite
+37938,dev.jimapps.infinispan
 35351,dev.jimapps.influxdb
+37804,dev.jimapps.keycloak
+37821,dev.jimapps.kinesis
+37907,dev.jimapps.lines
+37899,dev.jimapps.litedb
 35308,dev.jimapps.neo4j
+37923,dev.jimapps.odata
+37908,dev.jimapps.paket
 37617,dev.jimapps.prometheus
+37897,dev.jimapps.pubsub
+37803,dev.jimapps.ravendb
+37925,dev.jimapps.sidekiq
+37909,dev.jimapps.signalr
+37910,dev.jimapps.socketio
 35798,dev.jimapps.solr
+37911,dev.jimapps.tensorboard
 37670,dev.jimapps.timeseries
 31556,dev.jkamsker.forgejo
 37397,dev.joaoqueiroz.boreal
@@ -12591,6 +12693,7 @@
 37478,dev.kerion.hookbench
 37430,dev.kerion.shardview
 32536,dev.kerolos.spring-properties-navigator
+37708,dev.ketacs
 32051,dev.ketoy.idea.bundle-inspector
 31459,dev.kevinlangleyjr.slatewave
 29250,dev.keyscope.plugin
@@ -12641,6 +12744,7 @@
 29800,dev.lp4.HytaleModdingTool
 32517,dev.lspsenior
 37513,dev.luasnapshot.debugger
+37790,dev.luke.assistant
 27933,dev.lukewarlow.intellijwebidlplugin
 33855,dev.lumenfx.candela
 33856,dev.lumenfx.lumen
@@ -12836,8 +12940,10 @@
 34089,dev.reikem.rk
 37298,dev.releasecheck.csv-compare
 35396,dev.repotory.jetbrains
+37773,dev.requestnest
 30774,dev.resmali
 20735,dev.resolvt.idea-integration
+37656,dev.responsecheck.lab
 37408,dev.review.diffcomments
 36202,dev.ribod.storestudio.idea
 32101,dev.riege.buildmycommand.dsl
@@ -12907,6 +13013,7 @@
 21454,dev.shaoxing.AarSourcesFixup
 37205,dev.sheetdiff.plugin
 34612,dev.shpe
+37806,dev.si-go.sigo-support-plugin
 32983,dev.sigtrace.plugin
 31634,dev.silverhorn.fca.maven-consistency-enforcer
 31484,dev.simplified.simplified-annotations
@@ -13061,6 +13168,7 @@
 35460,dev.zjjxwhh.colorful-brackets
 36656,dev.zonks.preview
 35624,dev.zooper.beaver
+37949,developer-assistant.review-desk
 28875,devexpress.templatekit
 31205,devsidd.sapcommerce.test.runner.helper
 30571,dhgate_RequestParamCheck
@@ -13071,6 +13179,7 @@
 28973,dislexic
 18467,djblue.portal
 9717,dk.appdictive.adbwificonnect
+37783,dk.barba.outlineplus
 19100,dk.cego.gitlab_ci_local_plugin
 12106,dk.demus.idea.CodeNarc
 37578,dk.dren.inline-jte
@@ -13202,6 +13311,7 @@
 22736,eu.tyrano.Cyanogen
 16808,eu.udemx.BuildFinishNotification
 9237,eu.ydp.idea.tsSpecGenerator
+37798,eu.zaek.jetbrains-zarch-plugin
 35317,eu.zaek.phpstorm-this-plugin
 26338,eva-theme
 29413,event-library-plugin
@@ -13232,6 +13342,7 @@
 32196,fi.rce.idea.datasources
 19345,fi.tampere.catto.plugin
 19408,fi.testaustime.plugin_intellij
+37919,fibra
 15241,figma_overlays
 36415,find-smali-usages
 7849,find.me.tagged
@@ -13294,6 +13405,7 @@
 11361,fr.mary.olivier.aw-watcher
 32284,fr.mathbou
 31239,fr.mathbou.mayarecharm
+37917,fr.mekhane.ocpviewer
 29492,fr.moussax.lotus-islands-theme
 15869,fr.nouvelle-techno.share-on-sharemycode-io
 21884,fr.o80.CodingProgressBar
@@ -13748,6 +13860,7 @@
 28952,io.entropy.idea.plugin
 34631,io.epher.jetbrains
 32186,io.esphome.plugin
+37920,io.event-spec.jetbrains
 20803,io.exam.intellij.plugin
 36160,io.firebite.tako
 30580,io.fluentjava
@@ -13809,8 +13922,10 @@
 36194,io.github.agenteca
 19381,io.github.agimaulana.flutter_test_file_creator
 35980,io.github.ahin042.dinowalker
+37801,io.github.ahin042.pixelwalker
 33500,io.github.aiia.as-remote-ssh
 34199,io.github.airport233.whack-a-mole
+37878,io.github.akifkaya0.libsfirst
 34886,io.github.akifkaya0.tracetail
 36218,io.github.akselkvitberg.fsxcells
 33344,io.github.akshaychordiya.pose
@@ -13828,6 +13943,7 @@
 24019,io.github.andrelmv.plugin.inlay
 33572,io.github.andrepg.flatpak-support
 31909,io.github.andriyo.proxycommander
+37852,io.github.androidbuildautomation
 27593,io.github.andyssder.ffind
 34214,io.github.anjiemo.filelockinspector
 32763,io.github.anto.pokemon-jetbrains
@@ -13845,6 +13961,7 @@
 20886,io.github.askmeagain.endoflinehint
 19926,io.github.askmeagain.mapstructor
 36474,io.github.askmeagain.projecttabbar
+37944,io.github.atlassianmcp.tools
 27113,io.github.avaxerrr.filetreegenerator.dirdoc
 27155,io.github.avaxerrr.qsstoolkit
 16128,io.github.aveenstra.run-anything
@@ -13858,6 +13975,7 @@
 32811,io.github.bayrakovskiy.azuredevops
 30710,io.github.bc-lee.starlight
 34932,io.github.bdarwin.xmlgridview
+37775,io.github.bertuz.bun-test-runner
 29672,io.github.bhuyanp.funky-banners
 10315,io.github.biezhi.plugins.gitmoji
 14610,io.github.biezhi.plugins.gitmoji-unicode
@@ -13916,7 +14034,12 @@
 34189,io.github.darleywey.hono-endpoints
 37728,io.github.datadocklabs.apicontractguard
 37715,io.github.datadocklabs.certinspector
+37914,io.github.datadocklabs.cicdmcpguard
 37727,io.github.datadocklabs.crasbomauditor
+37934,io.github.datadocklabs.euaiactllmguard
+37933,io.github.datadocklabs.eventschemaguard
+37932,io.github.datadocklabs.gdprpiiauditor
+37915,io.github.datadocklabs.iacfinopsguard
 37716,io.github.datadocklabs.sqlguard
 34613,io.github.dbmldiagram
 31130,io.github.dbudyak.yamlviewer
@@ -13961,6 +14084,7 @@
 13307,io.github.fatihbozik.intellij-license-generator
 25833,io.github.fdietze.sabuni
 30961,io.github.feelhappy.cc-ai-toolkit
+37796,io.github.feignpilot
 34644,io.github.fer0m.foldertextcolor
 37732,io.github.firmlens.memorymap
 35763,io.github.fncontroloption.zj
@@ -13973,11 +14097,13 @@
 17626,io.github.freeApplications.intellij-plugins
 19539,io.github.frykher.jetbrains-kanagawa-theme
 19970,io.github.fstaudt.helm
+37855,io.github.furkankayam.clean-view
 37724,io.github.furkankayam.mcp-request
 37403,io.github.furkankayam.test-context-weaver
 24463,io.github.future0923.DebugPower
 33763,io.github.gazehighlighter
 32847,io.github.gbindinazeez.specter.plugin
+37787,io.github.gdutxiaoxu.devicesnap
 20520,io.github.gdutxiaoxu.gitreview.fx
 26310,io.github.gerardorodriguezdev.chamaleon
 29274,io.github.gitassume
@@ -13996,6 +14122,7 @@
 27623,io.github.haradakunihiko.intellij-plugin-php-serialized-object-viewer
 35939,io.github.harrylepap.leonidas-neon-light
 32888,io.github.hassandomedenea.alias-source-navigator
+37883,io.github.hchasezhang.humanreviewmarker
 34660,io.github.hedgerock.throwable-highlighter
 29108,io.github.heisiar.compose-multiplatform-wizard
 14849,io.github.heldev.elasticindents
@@ -14019,6 +14146,7 @@
 32673,io.github.iceholic.noctis
 27125,io.github.idanshperling.prettyjsonlog
 34289,io.github.ideaenvswitcher
+37871,io.github.iggzq.customfolderorder
 17517,io.github.iisimpler.helper.id
 37762,io.github.ilhamelmujib.suraes
 36145,io.github.ilyaslabs.evl
@@ -14043,6 +14171,7 @@
 24546,io.github.jeffset.yatagan.yatagan-conditions
 32767,io.github.jeongdonghee.jpafetchlens
 33285,io.github.jeongdonghee.lombokbuilderlinker
+37955,io.github.jez-lang
 30863,io.github.jhspetersson.turtlecommander
 8336,io.github.jhsx.GoJetPlugin
 13143,io.github.jiarus.HowManyCode
@@ -14072,6 +14201,8 @@
 35376,io.github.khubaibkhan4.kmptranslationshub
 30871,io.github.kingg22.kotlinpoet_assistant
 24872,io.github.kituin.ModMultiVersion
+37884,io.github.kivudesign.caelrik
+37965,io.github.kiwiwhale.kiwi
 32766,io.github.kmingyan.mybatis-sql-analyzer
 35177,io.github.kmphub.idea
 30307,io.github.kmscheuer.claude-review
@@ -14137,6 +14268,7 @@
 20487,io.github.md2conf.idea-markdown-copy-as-plugin
 33294,io.github.memory2314.mavendependencyassistant
 37756,io.github.messagingworkbench
+37851,io.github.meteefilm.gebira
 28279,io.github.meteulken.commithelper
 35081,io.github.mg0x7be.gopherburrow
 37658,io.github.mgalbis.mdtranslator
@@ -14217,6 +14349,7 @@
 20227,io.github.palexdev.SessionManager
 24027,io.github.pandier.intellijdiscordrp
 36287,io.github.parkcg123.gitlane
+37833,io.github.pavanraotk.configtrace
 23718,io.github.pavelannin.keemun.plugin.template
 21539,io.github.pdkst.auto-complete-log
 15520,io.github.pelletier197.fixkture
@@ -14228,7 +14361,9 @@
 37374,io.github.pingecc.reviewatlas
 32891,io.github.pixelcodes.lanes
 31496,io.github.piyushjoshi01.qacopilot
+37834,io.github.plextora.rmlui
 14795,io.github.pnancke.gitTag4Intellij
+37931,io.github.poseybutter.keydocs
 35218,io.github.pozafly.spotlessbridge
 29198,io.github.praise2112.wallpapercarousel
 37412,io.github.prapeller.jetbrains-codex-acp-plugin
@@ -14276,6 +14411,7 @@
 34671,io.github.salatmaster.errorprone
 33468,io.github.salatmaster.goland-mcp-plus
 36403,io.github.sandritsch91.smarty
+37893,io.github.sangcheolme.ubiquitous-language
 27892,io.github.sangcomz.Barim
 27789,io.github.sangcomz.diffhawk
 33279,io.github.sanggiwjg.markdownthemestudio
@@ -14300,6 +14436,7 @@
 37521,io.github.shegare.review-filter
 34443,io.github.shizzhang0.mavensettingstemplates
 35680,io.github.shuflj.pysql
+37791,io.github.shuora.mybatissqlformatter
 37606,io.github.sibmaks.jjtemplate.idea
 32148,io.github.siddharthjaswal.logpose
 30848,io.github.siddiquizeeshan.database.mcp
@@ -14342,6 +14479,7 @@
 35550,io.github.svincio.gitflow
 23414,io.github.swan-geese.maven-cleaner
 23776,io.github.swan-geese.pretty-json
+37921,io.github.swaylet.modernsvnlog
 34051,io.github.sweetpark.mybatis-sql-tuner-ai
 35982,io.github.syllr.vimimeswitch
 37306,io.github.syntaxwright.logstash
@@ -14422,6 +14560,7 @@
 37544,io.github.valeriisynenko.claudestat
 35225,io.github.vatsarishabh22.reviewlens
 9653,io.github.vcuswimlab.stackintheflow
+37849,io.github.veyronsakai.editormcptools
 35734,io.github.veyronsakai.githubmcptools
 32592,io.github.vihanmy.ideaplugin.VGitTool
 35971,io.github.ville6000.estorm
@@ -14631,6 +14770,7 @@
 23743,io.soteri.soteri-security-scanner
 9621,io.sourcetrail.idea
 33137,io.specshield.plugin
+37973,io.sqlinsight
 11954,io.stanwood.android
 22932,io.stouder.adonis
 32333,io.susshi.railsview
@@ -14975,10 +15115,12 @@
 35249,local.codex.commitmessage
 36188,local.codexusage.daily
 37640,local.csvgrid
+37840,local.enhanced.call.hierarchy
 33715,local.errorindicator
 31501,local.filehider
 34049,local.github.web.panel
 32422,local.plantuml.git.diff
+37841,local.sequence.legacy151
 36788,local.source.replay
 35816,local.suremotoo.protocol.blueprint.light
 37495,local.theme.vscode.dark2026
@@ -15109,6 +15251,7 @@
 9171,me.fingerart.idea.openuploader
 33568,me.flegr.remap.ide
 16095,me.foreverigor.streamtips
+37779,me.fornever.claudicator
 12787,me.fornever.commandlink
 31233,me.fornever.haskeletor
 23838,me.fornever.todosaurus
@@ -15135,9 +15278,11 @@
 24734,me.itishermann.ollamacommitsummarizer
 22587,me.jaffe2718.devkit
 10201,me.javaroad.plugins.code-generator
+37837,me.jingan.threaddumpcontrast
 32480,me.jinghong.git
 16788,me.jinghong.restful.toolkit
 27270,me.jkdhn.idea.dblookup
+37974,me.jxsnack.flatmod.plugin
 14479,me.kapien.vue-router-helper
 24787,me.kapilarny.HackClubArcadeManager
 15206,me.khol.intellij.lowlighting
@@ -15374,6 +15519,7 @@
 18032,net.earthcomputer.quiltflowerintellij
 33606,net.edditech.esdm
 30577,net.elidon.jsonkeypath
+37966,net.emptysquare.thesaurus
 7263,net.eunjae.plugins.androidhelper
 36603,net.exinho.typstwriter
 25667,net.exoego.digdag
@@ -15827,6 +15973,7 @@
 25391,org.dongx.plugins.gremlin-client
 32174,org.dotykacka.xcp-extension-plugin
 7446,org.dpytel.intellij.plugin.maventest
+37913,org.dragonlang.studio
 25078,org.dropProject.intellij-student-plugin
 28447,org.dropproject.studentmodeijplugin
 10638,org.dudariev.converter.generator
@@ -16499,6 +16646,7 @@
 10915,org.spekframework
 10296,org.spilth.rubymine.migrations
 31574,org.springforge
+37854,org.sqlcj
 35279,org.sqlj.lang
 21440,org.sqlx
 10042,org.squarecell.wow.addon_support
@@ -17246,6 +17394,7 @@
 18717,software.amazon.smithy.intellij
 32123,software.barad1tos.applescript.toolkit
 34881,software.heim.vuehighlighter
+37800,software.poyesh.recordwidth
 27548,software.rabbitgarden.intellij-oebb-progress-bar
 23896,software.xdev.openrewriter
 28935,software.xdev.pmd
@@ -17286,6 +17435,7 @@
 27693,stepangrigoryan.tabs-switch
 31243,sticky-project-view
 12109,stlint
+37830,store.virtualsapphire.contextvault
 12675,streamline.refactoring.plugin
 30065,structuredtemplates
 33296,studio.1step.transvoy
@@ -17304,20 +17454,30 @@
 36626,studio.ormlog.pro
 36625,studio.playbookpro.checker
 31012,studio.sifty.viv
+37901,studio.sonneblom.bpsets
 37181,studio.sonneblom.branchdesk
 37622,studio.sonneblom.branchstash
 37694,studio.sonneblom.commithook
+37811,studio.sonneblom.commitkeeper
 37177,studio.sonneblom.consolesift
 37427,studio.sonneblom.debugsnapshots
 37695,studio.sonneblom.excludeall
 37623,studio.sonneblom.gitidentity
 37426,studio.sonneblom.historyvault
+37890,studio.sonneblom.incoming
 37693,studio.sonneblom.linesendingsguard
 37410,studio.sonneblom.problemsweep
+37820,studio.sonneblom.projtools
+37812,studio.sonneblom.pushall
 37626,studio.sonneblom.runchain
 37692,studio.sonneblom.safeamend
 37625,studio.sonneblom.safemerge
+37888,studio.sonneblom.savedsearch
+37819,studio.sonneblom.saveguard
+37887,studio.sonneblom.scratchsync
+37813,studio.sonneblom.termhere
 37624,studio.sonneblom.terminalhistory
+37889,studio.sonneblom.vcsview
 37669,studio.woodbetween.epochLens
 18299,su.gov.Header
 17599,su.mingchang137.commander-of-leek
@@ -17737,6 +17897,10 @@
 18341,zookeeper-admin
 35877,zovo.ai-usage-meter
 35875,zovo.context-drift
+35910,zovo.hex-viewer
+35911,zovo.model-viewer
 35879,zovo.science-data-viewer
+35923,zovo.table-viewer
+35922,zovo.tensor-viewer
 20111,zzccctv.Kafkaide
 20887,zzccctv.Pulsaride
